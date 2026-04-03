@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>King's College of Engineering</title>
+  <style>
+    :root{
+      --bg:#0b0b0b;
+      --bg2:#121212;
+      --card:rgba(255,215,0,0.08);
+      --line:rgba(255,215,0,0.18);
+      --gold:#d4af37;
+      --gold2:#f5d76e;
+      --text:#f7f2de;
+      --muted:#cbbf8a;
+      --shadow:0 12px 35px rgba(0,0,0,.45);
+      --glass: blur(14px);
+      --radius:22px;
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(212,175,55,.07), transparent 30%),
+        radial-gradient(circle at 80% 10%, rgba(212,175,55,.05), transparent 25%),
+        linear-gradient(180deg, #060606 0%, #0d0d0d 35%, #111 100%);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar{width:10px}
+    ::-webkit-scrollbar-track{background:#111}
+    ::-webkit-scrollbar-thumb{
+      background:linear-gradient(var(--gold),#8a6a12);
+      border-radius:10px;
+    }
+
+    /* Loader */
+    #loader{
+      position:fixed;inset:0;
+      background:#050505;
+      z-index:9999;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:16px;
+      transition:.7s ease;
+    }
+    .loader-ring{
+      width:82px;height:82px;border-radius:50%;
+      border:4px solid rgba(255,215,0,.15);
+      border-top:4px solid var(--gold);
+      animation:spin 1s linear infinite;
+      box-shadow:0 0 25px rgba(212,175,55,.2);
+    }
+    #loader p{
+      color:var(--gold2);
+      letter-spacing:2px;
+      font-weight:700;
+      font-size:14px;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Floating background glow */
+    .bg-glow{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:-1;
+      overflow:hidden;
+    }
+    .orb{
+      position:absolute;
+      border-radius:50%;
+      filter:blur(40px);
+      opacity:.08;
+      animation:floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb1{width:220px;height:220px;background:var(--gold);top:10%;left:5%}
+    .orb2{width:180px;height:180px;background:#fff0b3;top:60%;right:10%;animation-duration:16s}
+    .orb3{width:140px;height:140px;background:#d4af37;bottom:10%;left:35%;animation-duration:20s}
+    @keyframes floatOrb{
+      from{transform:translateY(0) translateX(0) scale(1)}
+      to{transform:translateY(-30px) translateX(20px) scale(1.08)}
+    }
+
+    /* Header */
+    header{
+      position:sticky;
+      top:0;
+      z-index:1000;
+      background:rgba(8,8,8,.75);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid rgba(255,215,0,.12);
+      box-shadow:0 6px 18px rgba(0,0,0,.25);
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      padding:14px 4.5%;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width:0;
+    }
+    .brand img{
+      width:62px;height:62px;
+      object-fit:contain;
+      border-radius:16px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,215,0,.15);
+      padding:6px;
+      box-shadow:0 0 18px rgba(212,175,55,.08);
+    }
+    .brand-text{
+      min-width:0;
+    }
+    .brand-text h1{
+      font-size:1.25rem;
+      color:var(--gold2);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      text-shadow:0 0 10px rgba(212,175,55,.15);
+    }
+    .brand-text p{
+      font-size:.85rem;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    .nav-actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      text-decoration:none;
+      color:#111;
+      background:linear-gradient(135deg, var(--gold2), var(--gold));
+      padding:10px 16px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:.92rem;
+      box-shadow:0 8px 20px rgba(212,175,55,.18);
+      transition:.3s ease;
+      border:1px solid rgba(255,215,0,.25);
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn:hover{
+      transform:translateY(-3px) scale(1.02);
+      box-shadow:0 12px 26px rgba(212,175,55,.28);
+    }
+    .btn.dark{
+      color:var(--gold2);
+      background:rgba(255,215,0,.07);
+      backdrop-filter:var(--glass);
+      border:1px solid rgba(255,215,0,.18);
+    }
+
+    nav{
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:8px;
+      padding:8px 4% 14px;
+    }
+    nav a{
+      text-decoration:none;
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:999px;
+      font-size:.92rem;
+      transition:.25s ease;
+      border:1px solid transparent;
+    }
+    nav a:hover{
+      color:var(--gold2);
+      background:rgba(255,215,0,.06);
+      border-color:rgba(255,215,0,.14);
+    }
+
+    /* Hero Slider */
+    .hero{
+      width:100%;
+      padding:24px 4.5% 8px;
+    }
+    .slider{
+      position:relative;
+      width:100%;
+      height:76vh;
+      min-height:420px;
+      max-height:760px;
+      border-radius:30px;
+      overflow:hidden;
+      border:1px solid rgba(255,215,0,.14);
+      box-shadow:0 18px 45px rgba(0,0,0,.5);
+      background:#0c0c0c;
+    }
+    .slides{
+      display:flex;
+      width:800%;
+      height:100%;
+      transition:transform 0.8s ease-in-out;
+    }
+    .slide{
+      width:12.5%;
+      height:100%;
+      flex-shrink:0;
+      position:relative;
+      overflow:hidden;
+    }
+    .slide img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transform:scale(1.03);
+      animation:zoomPan 9s linear infinite alternate;
+      filter:brightness(.88) contrast(1.04) saturate(1.05);
+    }
+    @keyframes zoomPan{
+      from{transform:scale(1.03) translateX(0)}
+      to{transform:scale(1.09) translateX(-12px)}
+    }
+    .slider::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.35)),
+        linear-gradient(0deg, rgba(0,0,0,.45), rgba(0,0,0,.08));
+      pointer-events:none;
+    }
+
+    .slider-controls{
+      position:absolute;
+      inset:0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:0 16px;
+      z-index:3;
+      pointer-events:none;
+    }
+    .arrow{
+      pointer-events:auto;
+      width:48px;height:48px;
+      border:none;
+      border-radius:50%;
+      cursor:pointer;
+      font-size:1.2rem;
+      color:var(--gold2);
+      background:rgba(0,0,0,.35);
+      backdrop-filter:blur(8px);
+      border:1px solid rgba(255,215,0,.18);
+      transition:.3s ease;
+    }
+    .arrow:hover{
+      transform:scale(1.08);
+      background:rgba(255,215,0,.08);
+    }
+
+    .dots{
+      position:absolute;
+      bottom:16px;
+      left:50%;
+      transform:translateX(-50%);
+      display:flex;
+      gap:8px;
+      z-index:4;
+    }
+    .dot{
+      width:11px;height:11px;
+      border-radius:50%;
+      border:1px solid rgba(255,215,0,.45);
+      background:rgba(255,255,255,.14);
+      cursor:pointer;
+      transition:.3s ease;
+    }
+    .dot.active{
+      background:var(--gold);
+      transform:scale(1.18);
+      box-shadow:0 0 10px rgba(212,175,55,.45);
+    }
+
+    /* General section */
+    section{
+      padding:72px 4.5% 10px;
+    }
+    .section-title{
+      text-align:center;
+      margin-bottom:28px;
+    }
+    .section-title h2{
+      color:var(--gold2);
+      font-size:2rem;
+      margin-bottom:8px;
+      letter-spacing:.5px;
+    }
+    .section-title p{
+      color:var(--muted);
+      max-width:800px;
+      margin:auto;
+      line-height:1.7;
+      font-size:.98rem;
+    }
+
+    .glass{
+      background:rgba(255,215,0,.05);
+      border:1px solid rgba(255,215,0,.14);
+      backdrop-filter:var(--glass);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .grid{
+      display:grid;
+      gap:22px;
+    }
+
+    /* Intro Cards */
+    .intro-grid{
+      grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+      margin-top:20px;
+    }
+    .card{
+      padding:22px;
+      transition:.35s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(135deg, rgba(255,215,0,.05), transparent 45%);
+      opacity:0;
+      transition:.35s ease;
+    }
+    .card:hover::before{opacity:1}
+    .card:hover{
+      transform:translateY(-7px);
+      border-color:rgba(255,215,0,.25);
+      box-shadow:0 16px 35px rgba(0,0,0,.45);
+    }
+    .card h3{
+      color:var(--gold2);
+      margin-bottom:10px;
+      font-size:1.15rem;
+    }
+    .card p{
+      color:#e9dfbb;
+      line-height:1.7;
+      font-size:.95rem;
+    }
+
+    /* About */
+    .about-wrap{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:24px;
+      align-items:stretch;
+    }
+    .about-box{
+      padding:28px;
+    }
+    .about-box h3{
+      color:var(--gold2);
+      margin-bottom:14px;
+      font-size:1.4rem;
+    }
+    .about-box p{
+      color:#efe5c5;
+      line-height:1.9;
+      margin-bottom:12px;
+    }
+    .quick-list{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-top:12px;
+    }
+    .quick-item{
+      padding:16px;
+      border-radius:18px;
+      border:1px solid rgba(255,215,0,.12);
+      background:rgba(255,215,0,.04);
+    }
+    .quick-item strong{
+      display:block;
+      color:var(--gold2);
+      margin-bottom:6px;
+    }
+    .quick-item span{
+      color:#f2e9c8;
+      font-size:.92rem;
+      line-height:1.6;
+    }
+
+    /* Departments */
+    .dept-grid{
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    }
+    .dept{
+      padding:22px;
+      min-height:180px;
+    }
+    .dept h4{
+      color:var(--gold2);
+      margin-bottom:10px;
+      font-size:1.08rem;
+    }
+    .dept p{
+      color:#eadfb6;
+      line-height:1.7;
+      font-size:.93rem;
+    }
+
+    /* Faculty */
+    .faculty-grid{
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    }
+    .faculty-card{
+      padding:20px;
+      text-align:center;
+    }
+    .faculty-avatar{
+      width:82px;height:82px;
+      border-radius:50%;
+      margin:0 auto 14px;
+      display:grid;
+      place-items:center;
+      font-size:1.8rem;
+      background:linear-gradient(135deg, rgba(255,215,0,.18), rgba(255,215,0,.06));
+      border:1px solid rgba(255,215,0,.22);
+      color:var(--gold2);
+    }
+    .faculty-card h4{
+      color:var(--gold2);
+      margin-bottom:6px;
+    }
+    .faculty-card p{
+      color:#f0e5c0;
+      font-size:.93rem;
+      line-height:1.7;
+    }
+
+    /* Clubs */
+    .club-grid{
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    }
+
+    /* Facilities */
+    .facility-grid{
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    }
+
+    /* Portal */
+    .portal-wrap{
+      padding:26px;
+    }
+    .portal-tabs{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .tab-btn{
+      border:none;
+      cursor:pointer;
+      padding:12px 16px;
+      border-radius:999px;
+      color:var(--gold2);
+      background:rgba(255,215,0,.06);
+      border:1px solid rgba(255,215,0,.14);
+      font-weight:700;
+      transition:.3s ease;
+    }
+    .tab-btn.active, .tab-btn:hover{
+      background:linear-gradient(135deg, var(--gold2), var(--gold));
+      color:#111;
+    }
+    .tab-panel{
+      display:none;
+      animation:fadeIn .45s ease;
+    }
+    .tab-panel.active{display:block}
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .portal-cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:18px;
+      margin-top:14px;
+    }
+    .mini{
+      padding:18px;
+      border-radius:18px;
+      background:rgba(255,215,0,.05);
+      border:1px solid rgba(255,215,0,.14);
+    }
+    .mini h4{
+      color:var(--gold2);
+      margin-bottom:8px;
+    }
+    .mini p{
+      color:#f0e5c0;
+      line-height:1.7;
+      font-size:.93rem;
+    }
+
+    /* Contact */
+    .contact-grid{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:24px;
+    }
+    .contact-box{
+      padding:26px;
+    }
+    .contact-box h3{
+      color:var(--gold2);
+      margin-bottom:12px;
+    }
+    .contact-box p{
+      color:#f1e6c2;
+      line-height:1.85;
+      margin-bottom:10px;
+    }
+    .contact-links{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    /* Footer */
+    footer{
+      padding:46px 4.5% 28px;
+      margin-top:40px;
+      border-top:1px solid rgba(255,215,0,.12);
+      background:linear-gradient(180deg, rgba(255,215,0,.02), rgba(0,0,0,.18));
+    }
+    .footer-box{
+      text-align:center;
+      padding:26px 18px;
+    }
+    .footer-box h3{
+      color:var(--gold2);
+      margin-bottom:12px;
+      font-size:1.15rem;
+    }
+    .footer-box p{
+      color:#f2e7c3;
+      line-height:1.8;
+      font-size:.96rem;
+    }
+    .copyright{
+      text-align:center;
+      color:#c8b97f;
+      margin-top:16px;
+      font-size:.9rem;
+    }
+
+    /* Reveal */
+    .reveal{
+      opacity:0;
+      transform:translateY(30px);
+      transition:all .8s ease;
+    }
+    .reveal.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    /* Mobile */
+    @media (max-width: 980px){
+      .about-wrap,.contact-grid{
+        grid-template-columns:1fr;
+      }
+      .slider{
+        height:58vh;
+        min-height:300px;
+      }
+    }
+
+    @media (max-width: 680px){
+      .topbar{
+        padding:12px 4%;
+      }
+      .brand img{
+        width:54px;height:54px;
+      }
+      .brand-text h1{
+        font-size:1rem;
+      }
+      .brand-text p{
+        font-size:.78rem;
+      }
+      nav{
+        justify-content:flex-start;
+        overflow-x:auto;
+        flex-wrap:nowrap;
+        padding-bottom:12px;
+      }
+      nav::-webkit-scrollbar{height:4px}
+      nav a{
+        white-space:nowrap;
+      }
+      .slider{
+        height:46vh;
+        min-height:250px;
+        border-radius:22px;
+      }
+      .section-title h2{
+        font-size:1.6rem;
+      }
+      .quick-list{
+        grid-template-columns:1fr;
+      }
+      .btn{
+        font-size:.85rem;
+        padding:9px 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <p>Loading...</p>
+  </div>
+
+  <!-- Background Glow -->
+  <div class="bg-glow">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <img src="Kings.png" alt="King's College Logo">
+        <div class="brand-text">
+          <h1>King's College of Engineering</h1>
+          <p>Punalkulam, Pudukkottai District, Tamil Nadu</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a class="btn dark" href="https://maps.app.goo.gl/FbZkZk5JnFkR1tTa7" target="_blank">📍 Location</a>
+        <a class="btn dark" href="https://www.instagram.com/kingscollegeofengineering?igsh=MnhuOWNzOXp2NnQz" target="_blank">📸 Instagram</a>
+        <a class="btn" href="https://kingsengg.edu.in/" target="_blank">🌐 Official Website</a>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#home">🏠 Home</a>
+      <a href="#about">🏛️ About</a>
+      <a href="#departments">🎓 Departments</a>
+      <a href="#cse">💻 CSE</a>
+      <a href="#clubs">🚀 Clubs</a>
+      <a href="#facilities">🏢 Facilities</a>
+      <a href="#placements">💼 Placements</a>
+      <a href="#admissions">📝 Admissions</a>
+      <a href="#portal">📚 Portal</a>
+      <a href="#contact">📞 Contact</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="slider reveal">
+      <div class="slides" id="slides">
+        <div class="slide"><img src="Kings1.png" alt="Kings Slide 1"></div>
+        <div class="slide"><img src="Kings2.png" alt="Kings Slide 2"></div>
+        <div class="slide"><img src="Kings3.png" alt="Kings Slide 3"></div>
+        <div class="slide"><img src="Kings4.png" alt="Kings Slide 4"></div>
+        <div class="slide"><img src="Kings5.png" alt="Kings Slide 5"></div>
+        <div class="slide"><img src="Kings6.png" alt="Kings Slide 6"></div>
+        <div class="slide"><img src="Kings7.png" alt="Kings Slide 7"></div>
+        <div class="slide"><img src="Kings8.png" alt="Kings Slide 8"></div>
+      </div>
+
+      <div class="slider-controls">
+        <button class="arrow" onclick="prevSlide()">❮</button>
+        <button class="arrow" onclick="nextSlide()">❯</button>
+      </div>
+
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- Highlights -->
+  <section>
+    <div class="section-title reveal">
+      <h2>✨ Academic Excellence & Campus Life</h2>
+      <p>
+        A modern learning environment focused on academic development, professional growth,
+        practical exposure and student engagement through quality teaching, campus facilities
+        and institutional support.
+      </p>
+    </div>
+
+    <div class="grid intro-grid">
+      <div class="card glass reveal">
+        <h3>🎓 Academic Environment</h3>
+        <p>Structured curriculum, department-wise academic focus, faculty guidance and outcome-based learning support for students across programmes.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🧪 Laboratory Experience</h3>
+        <p>Well-planned practical exposure through departmental laboratories, technical activities and skill-oriented sessions for better subject understanding.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>📚 Student Support</h3>
+        <p>Learning resources, internal assessment tracking, academic monitoring and student-oriented support systems for consistent performance.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>💼 Career Readiness</h3>
+        <p>Placement awareness, aptitude development, communication improvement and industry preparation activities to strengthen employability.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="section-title reveal">
+      <h2>🏛️ About the Institution</h2>
+      <p>
+        King's College of Engineering is known for fostering an academic atmosphere that supports
+        engineering education, discipline, skill development and holistic student growth through
+        structured departments and campus-oriented activities.
+      </p>
+    </div>
+
+    <div class="about-wrap">
+      <div class="about-box glass reveal">
+        <h3>📖 Institutional Overview</h3>
+        <p>
+          The institution provides an academic environment designed to promote engineering education,
+          professional ethics, technical knowledge and continuous learning. The campus experience is
+          supported through department activities, academic resources and student development initiatives.
+        </p>
+        <p>
+          With a focus on classroom learning, laboratory exposure and co-curricular participation,
+          the college supports students in building a strong foundation for higher studies,
+          technical careers and industry readiness.
+        </p>
+      </div>
+
+      <div class="about-box glass reveal">
+        <h3>⚡ Quick Information</h3>
+        <div class="quick-list">
+          <div class="quick-item">
+            <strong>📍 Location</strong>
+            <span>Punalkulam, Pudukkottai District, Tamil Nadu</span>
+          </div>
+          <div class="quick-item">
+            <strong>🌐 Website</strong>
+            <span>Official website and online information access available.</span>
+          </div>
+          <div class="quick-item">
+            <strong>🎯 Focus</strong>
+            <span>Engineering education, practical learning and student development.</span>
+          </div>
+          <div class="quick-item">
+            <strong>🚀 Student Growth</strong>
+            <span>Academic activities, clubs, facilities and placement-oriented exposure.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Departments -->
+  <section id="departments">
+    <div class="section-title reveal">
+      <h2>🎓 Academic Departments</h2>
+      <p>
+        Multiple engineering disciplines are supported through department-specific academic activities,
+        faculty mentoring and laboratory-based learning.
+      </p>
+    </div>
+
+    <div class="grid dept-grid">
+      <div class="dept glass reveal">
+        <h4>💻 Computer Science and Engineering</h4>
+        <p>Programming, software concepts, data structures, AI/ML foundations, web technologies and laboratory-oriented learning.</p>
+      </div>
+      <div class="dept glass reveal">
+        <h4>⚙️ Mechanical Engineering</h4>
+        <p>Core engineering principles, design exposure, manufacturing basics and practical workshop learning support.</p>
+      </div>
+      <div class="dept glass reveal">
+        <h4>🔌 Electrical and Electronics Engineering</h4>
+        <p>Electrical systems, circuits, machines, power-related fundamentals and technical practical sessions.</p>
+      </div>
+      <div class="dept glass reveal">
+        <h4>📡 Electronics and Communication Engineering</h4>
+        <p>Communication systems, embedded concepts, electronics fundamentals and signal-oriented learning practices.</p>
+      </div>
+      <div class="dept glass reveal">
+        <h4>🏗️ Civil Engineering</h4>
+        <p>Structural basics, surveying, construction concepts and applied engineering learning across core civil domains.</p>
+      </div>
+      <div class="dept glass reveal">
+        <h4>🧠 Allied Academic Support</h4>
+        <p>Mathematics, science, communication and foundational academic support that strengthens engineering performance.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CSE -->
+  <section id="cse">
+    <div class="section-title reveal">
+      <h2>💻 Department of Computer Science and Engineering</h2>
+      <p>
+        A structured department environment focusing on programming, computing fundamentals,
+        software development, project work and technical skill enhancement.
+      </p>
+    </div>
+
+    <div class="about-wrap">
+      <div class="about-box glass reveal">
+        <h3>🖥️ Department Highlights</h3>
+        <p>
+          The CSE department encourages students to build knowledge in core computing concepts,
+          problem-solving, practical coding skills and project-oriented learning. It supports
+          classroom understanding through labs, assignments and technical engagement.
+        </p>
+        <p>
+          Students gain exposure to web development, programming logic, software practices,
+          computer fundamentals and technology-driven activities that help improve confidence
+          for academic and career progression.
+        </p>
+      </div>
+
+      <div class="about-box glass reveal">
+        <h3>📌 Focus Areas</h3>
+        <div class="quick-list">
+          <div class="quick-item">
+            <strong>👨‍💻 Programming</strong>
+            <span>C, C++, Java, Python, web basics and problem solving.</span>
+          </div>
+          <div class="quick-item">
+            <strong>🌐 Web & Software</strong>
+            <span>Frontend basics, application logic and mini project development.</span>
+          </div>
+          <div class="quick-item">
+            <strong>🧪 Labs</strong>
+            <span>Programming labs, systems concepts and practical evaluation support.</span>
+          </div>
+          <div class="quick-item">
+            <strong>📈 Growth</strong>
+            <span>Seminars, technical activities and student participation opportunities.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:22px"></div>
+
+    <div class="section-title reveal">
+      <h2 style="font-size:1.6rem;">👩‍🏫 Faculty (Sample Display)</h2>
+      <p>Sample faculty layout only. Nee later official names replace pannalaam easily.</p>
+    </div>
+
+    <div class="grid faculty-grid">
+      <div class="faculty-card glass reveal">
+        <div class="faculty-avatar">👨‍🏫</div>
+        <h4>Dr. A. Kumar</h4>
+        <p>Head of Department<br>Computer Science and Engineering</p>
+      </div>
+      <div class="faculty-card glass reveal">
+        <div class="faculty-avatar">👩‍🏫</div>
+        <h4>Ms. S. Priya</h4>
+        <p>Assistant Professor<br>Programming & Web Technologies</p>
+      </div>
+      <div class="faculty-card glass reveal">
+        <div class="faculty-avatar">👨‍🏫</div>
+        <h4>Mr. R. Vignesh</h4>
+        <p>Assistant Professor<br>Data Structures & Systems</p>
+      </div>
+      <div class="faculty-card glass reveal">
+        <div class="faculty-avatar">👩‍🏫</div>
+        <h4>Ms. K. Nivetha</h4>
+        <p>Assistant Professor<br>Software & Practical Training</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clubs -->
+  <section id="clubs">
+    <div class="section-title reveal">
+      <h2>🚀 Clubs & Student Activities</h2>
+      <p>
+        Student engagement through academic, technical, cultural and collaborative activities
+        contributes to personality development and campus participation.
+      </p>
+    </div>
+
+    <div class="grid club-grid">
+      <div class="card glass reveal">
+        <h3>💡 Technical Club</h3>
+        <p>Supports coding interest, technical exposure, idea sharing, presentations, project demos and student participation in technology-focused activities.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🎭 Cultural Club</h3>
+        <p>Encourages stage participation, celebrations, student expression, teamwork and creative engagement through campus cultural activities.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🏆 Sports & Fitness</h3>
+        <p>Promotes physical activity, discipline, team spirit and participation through sports-based campus opportunities and events.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🗣️ Communication & Leadership</h3>
+        <p>Helps students improve confidence, speaking ability, event coordination and leadership exposure through structured engagement.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Facilities -->
+  <section id="facilities">
+    <div class="section-title reveal">
+      <h2>🏢 Campus Facilities</h2>
+      <p>
+        A supportive campus setup contributes to student learning, comfort and academic continuity
+        through essential academic and institutional facilities.
+      </p>
+    </div>
+
+    <div class="grid facility-grid">
+      <div class="card glass reveal">
+        <h3>📚 Library</h3>
+        <p>Access to academic resources, reference materials and subject support for regular learning and exam preparation.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🧪 Laboratories</h3>
+        <p>Department-based practical spaces to support experiments, programming practice and applied learning.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🚌 Transport</h3>
+        <p>Travel support for students through transportation arrangements and route-based access convenience.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🏠 Hostel Support</h3>
+        <p>Residential convenience and student support systems that help maintain campus-based academic continuity.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>💻 Digital Access</h3>
+        <p>Basic digital access, online resources and department-level academic usage for students and institutional needs.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🛡️ Student Care</h3>
+        <p>Discipline, campus monitoring and structured academic support to maintain a focused learning environment.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Placements -->
+  <section id="placements">
+    <div class="section-title reveal">
+      <h2>💼 Training & Placement Support</h2>
+      <p>
+        Students are encouraged through preparation-oriented activities such as aptitude practice,
+        communication development and career-readiness engagement.
+      </p>
+    </div>
+
+    <div class="grid intro-grid">
+      <div class="card glass reveal">
+        <h3>🧠 Aptitude Preparation</h3>
+        <p>Logical reasoning, quantitative practice and placement-oriented preparation to improve performance during recruitment stages.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🗣️ Communication Skills</h3>
+        <p>Soft skill development, speaking confidence and interview readiness support for professional improvement.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>📄 Resume & Career Readiness</h3>
+        <p>Basic profile preparation, presentation confidence and awareness for internships and placement opportunities.</p>
+      </div>
+      <div class="card glass reveal">
+        <h3>🏢 Industry Exposure</h3>
+        <p>Project mindset, technical participation and career-oriented awareness that help bridge academics and professional expectations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admissions -->
+  <section id="admissions">
+    <div class="section-title reveal">
+      <h2>📝 Admissions</h2>
+      <p>
+        Admission-related guidance, academic programme awareness and enquiry access can be supported
+        through the official website and institutional contact channels.
+      </p>
+    </div>
+
+    <div class="about-wrap">
+      <div class="about-box glass reveal">
+        <h3>📌 Admission Guidance</h3>
+        <p>
+          Prospective students can explore programme information, eligibility awareness,
+          department options and general admission support through the official institutional
+          channels and contact resources.
+        </p>
+        <p>
+          For the latest admission updates, application steps and official announcements,
+          students should always refer to the official college website.
+        </p>
+      </div>
+
+      <div class="about-box glass reveal">
+        <h3>🔗 Quick Access</h3>
+        <div class="contact-links">
+          <a class="btn" href="https://kingsengg.edu.in/" target="_blank">🌐 Visit Official Website</a>
+          <a class="btn dark" href="https://maps.app.goo.gl/FbZkZk5JnFkR1tTa7" target="_blank">📍 Open Campus Location</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portal -->
+  <section id="portal">
+    <div class="section-title reveal">
+      <h2>📚 Student Portal</h2>
+      <p>
+        A smart academic dashboard concept for student-side quick access to attendance,
+        internal marks, timetable, assignments and notices.
+      </p>
+    </div>
+
+    <div class="portal-wrap glass reveal">
+      <div class="portal-tabs">
+        <button class="tab-btn active" onclick="openTab('attendance', this)">📅 Attendance</button>
+        <button class="tab-btn" onclick="openTab('marks', this)">📝 Internal Marks</button>
+        <button class="tab-btn" onclick="openTab('timetable', this)">⏰ Timetable</button>
+        <button class="tab-btn" onclick="openTab('assignments', this)">📂 Assignments</button>
+        <button class="tab-btn" onclick="openTab('notices', this)">📢 Notices</button>
+      </div>
+
+      <div id="attendance" class="tab-panel active">
+        <div class="portal-cards">
+          <div class="mini"><h4>Overall Attendance</h4><p>Semester attendance overview can be displayed here with subject-wise tracking support.</p></div>
+          <div class="mini"><h4>Subject-wise Status</h4><p>Core and lab subjects with individual attendance details can be added in this section.</p></div>
+          <div class="mini"><h4>Shortage Alert</h4><p>Students can be notified when attendance percentage falls below target levels.</p></div>
+        </div>
+      </div>
+
+      <div id="marks" class="tab-panel">
+        <div class="portal-cards">
+          <div class="mini"><h4>Internal Assessment 1</h4><p>Display internal exam marks and academic review summary for each subject.</p></div>
+          <div class="mini"><h4>Internal Assessment 2</h4><p>Track performance improvement and subject preparation progress over time.</p></div>
+          <div class="mini"><h4>Performance Insight</h4><p>Average score, strong areas and improvement-focused academic feedback section.</p></div>
+        </div>
+      </div>
+
+      <div id="timetable" class="tab-panel">
+        <div class="portal-cards">
+          <div class="mini"><h4>Week Schedule</h4><p>Daily class hours, faculty slots and subject timetable can be maintained here.</p></div>
+          <div class="mini"><h4>Lab Sessions</h4><p>Dedicated practical session visibility for smoother academic planning.</p></div>
+          <div class="mini"><h4>Seminar / Events</h4><p>Special academic activities and department-level events can be highlighted.</p></div>
+        </div>
+      </div>
+
+      <div id="assignments" class="tab-panel">
+        <div class="portal-cards">
+          <div class="mini"><h4>Pending Tasks</h4><p>Upcoming assignments, mini project tasks and submission reminders can be shown here.</p></div>
+          <div class="mini"><h4>Submission Dates</h4><p>Deadline-wise tracking to improve student planning and timely completion.</p></div>
+          <div class="mini"><h4>Faculty Instructions</h4><p>Topic notes, formatting guidance and department submission requirements section.</p></div>
+        </div>
+      </div>
+
+      <div id="notices" class="tab-panel">
+        <div class="portal-cards">
+          <div class="mini"><h4>Academic Notices</h4><p>Internal exam schedules, class circulars and department-level announcements.</p></div>
+          <div class="mini"><h4>Campus Updates</h4><p>Event notices, club activities and institution-level updates for students.</p></div>
+          <div class="mini"><h4>Important Alerts</h4><p>Urgent information, submission alerts and schedule modifications can appear here.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="section-title reveal">
+      <h2>📞 Contact & Reach Us</h2>
+      <p>
+        For accurate official contact details, admissions support and latest institutional updates,
+        use the official website and official social media access.
+      </p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-box glass reveal">
+        <h3>🏫 King's College of Engineering</h3>
+        <p>📍 Punalkulam, Pudukkottai District, Tamil Nadu</p>
+        <p>🌐 Official Website Access Available</p>
+        <p>📸 Official Instagram Access Available</p>
+        <p>🧭 Campus location available through Google Maps</p>
+
+        <div class="contact-links">
+          <a class="btn" href="https://kingsengg.edu.in/" target="_blank">🌐 Official Website</a>
+          <a class="btn dark" href="https://maps.app.goo.gl/FbZkZk5JnFkR1tTa7" target="_blank">📍 Location</a>
+          <a class="btn dark" href="https://www.instagram.com/kingscollegeofengineering?igsh=MnhuOWNzOXp2NnQz" target="_blank">📸 Instagram</a>
+        </div>
+      </div>
+
+      <div class="contact-box glass reveal">
+        <h3>💬 Note</h3>
+        <p>
+          This page is designed in an official-style academic format for a clean, modern and
+          presentable institutional experience. For latest programme details, admissions,
+          department updates and official announcements, refer to the official college website.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-box glass reveal">
+      <h3>👨‍💻 Developed by U.Karthikeyan</h3>
+      <p>
+        2<sup>nd</sup> Year • Department of CSE • King's College of Engineering
+      </p>
+    </div>
+    <div class="copyright">
+      © King's College of Engineering
+    </div>
+  </footer>
+
+  <script>
+    // Loader
+    window.addEventListener("load", () => {
+      const loader = document.getElementById("loader");
+      setTimeout(() => {
+        loader.style.opacity = "0";
+        loader.style.visibility = "hidden";
+      }, 900);
+    });
+
+    // Slider
+    const slides = document.getElementById("slides");
+    const dotsContainer = document.getElementById("dots");
+    const totalSlides = 8;
+    let currentIndex = 0;
+    let autoSlide;
+
+    for(let i=0;i<totalSlides;i++){
+      const dot = document.createElement("button");
+      dot.classList.add("dot");
+      if(i===0) dot.classList.add("active");
+      dot.addEventListener("click", ()=>goToSlide(i));
+      dotsContainer.appendChild(dot);
+    }
+
+    function updateSlider(){
+      slides.style.transform = `translateX(-${currentIndex * 12.5}%)`;
+      const dots = document.querySelectorAll(".dot");
+      dots.forEach(d=>d.classList.remove("active"));
+      dots[currentIndex].classList.add("active");
+    }
+
+    function nextSlide(){
+      currentIndex = (currentIndex + 1) % totalSlides;
+      updateSlider();
+      resetAutoSlide();
+    }
+
+    function prevSlide(){
+      currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+      updateSlider();
+      resetAutoSlide();
+    }
+
+    function goToSlide(index){
+      currentIndex = index;
+      updateSlider();
+      resetAutoSlide();
+    }
+
+    function startAutoSlide(){
+      autoSlide = setInterval(() => {
+        currentIndex = (currentIndex + 1) % totalSlides;
+        updateSlider();
+      }, 3500);
+    }
+
+    function resetAutoSlide(){
+      clearInterval(autoSlide);
+      startAutoSlide();
+    }
+
+    startAutoSlide();
+
+    // Portal tabs
+    function openTab(tabId, btn){
+      const panels = document.querySelectorAll(".tab-panel");
+      const buttons = document.querySelectorAll(".tab-btn");
+
+      panels.forEach(panel => panel.classList.remove("active"));
+      buttons.forEach(button => button.classList.remove("active"));
+
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add("show");
+        }
+      });
+    }, {threshold:0.15});
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Smooth nav active (simple effect)
+    const navLinks = document.querySelectorAll("nav a");
+    navLinks.forEach(link=>{
+      link.addEventListener("click", ()=>{
+        navLinks.forEach(l=>l.style.color="");
+        link.style.color = "#f5d76e";
+      });
+    });
+  </script>
+</body>
+</html>
